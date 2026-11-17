@@ -1,0 +1,212 @@
+/* WebSouls Task Automation Toolbar - Built by Umar Gujjar */
+/* PlanIt Native Color Scheme & Executive UI Styling (Single Compact Row) */
+
+.planit-task-toolbar-wrap {
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 4px 0 6px 0 !important;
+  padding: 0 !important;
+  z-index: 99 !important;
+  box-sizing: border-box !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+}
+
+.planit-toolbar {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important; /* STRICT: NEVER WRAP INTO MULTIPLE LINES */
+  align-items: center !important;
+  gap: 5px !important;
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 6px !important;
+  padding: 2px 6px !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+  box-sizing: border-box !important;
+  white-space: nowrap !important;
+  width: auto !important;
+  max-width: 100% !important;
+  height: 30px !important;
+}
+
+/* Vertical divider */
+.planit-divider {
+  width: 1px !important;
+  height: 16px !important;
+  background: #e2e8f0 !important;
+  margin: 0 1px !important;
+  flex-shrink: 0 !important;
+}
+
+/* PlanIt-Styled Dropdown Selects - STRICTLY COMPACT IN ONE LINE */
+.planit-select {
+  display: inline-block !important;
+  width: auto !important;
+  max-width: 120px !important;
+  min-width: 75px !important;
+  background-color: #ffffff !important;
+  color: #334155 !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 5px !important;
+  padding: 2px 18px 2px 6px !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  height: 24px !important;
+  line-height: 20px !important;
+  cursor: pointer !important;
+  outline: none !important;
+  transition: all 0.15s ease !important;
+  font-family: inherit !important;
+  white-space: nowrap !important;
+  text-overflow: ellipsis !important;
+  overflow: hidden !important;
+  flex-shrink: 0 !important;
+  box-sizing: border-box !important;
+  background-image: url('data:image/svg+xml;charset=US-ASCII,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="%2364748b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>') !important;
+  background-repeat: no-repeat !important;
+  background-position: right 4px center !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+}
+
+.planit-select:hover {
+  border-color: #cbd5e1 !important;
+  background-color: #f8fafc !important;
+}
+
+.planit-select:focus {
+  border-color: #00b874 !important;
+  box-shadow: 0 0 0 2px rgba(0, 184, 116, 0.18) !important;
+  background-color: #ffffff !important;
+}
+
+/* Base button */
+.planit-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  border-radius: 5px !important;
+  padding: 2px 8px !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  height: 24px !important;
+  line-height: 20px !important;
+  cursor: pointer !important;
+  transition: all 0.15s ease !important;
+  user-select: none !important;
+  white-space: nowrap !important;
+  outline: none !important;
+  box-sizing: border-box !important;
+  flex-shrink: 0 !important;
+}
+
+.planit-btn:active {
+  transform: scale(0.98) !important;
+}
+
+/* 1. + Task Button (PlanIt Solid Green) */
+.planit-btn-task {
+  background: #00b874 !important;
+  color: #ffffff !important;
+  border: 1px solid #00b874 !important;
+  box-shadow: 0 1px 2px rgba(0, 184, 116, 0.2) !important;
+}
+
+.planit-btn-task:hover {
+  background: #00a366 !important;
+  border-color: #00a366 !important;
+}
+
+.planit-btn-task .planit-kbd {
+  background: rgba(255, 255, 255, 0.25) !important;
+  color: #ffffff !important;
+  padding: 0 3px !important;
+  border-radius: 3px !important;
+  font-size: 9px !important;
+  font-weight: 600 !important;
+  margin-left: 2px !important;
+}
+
+/* 2. View / Filter Button (PlanIt Outline Green) */
+.planit-btn-filter {
+  background: #f0fdf4 !important;
+  color: #008f5a !important;
+  border: 1px solid #00b874 !important;
+}
+
+.planit-btn-filter:hover {
+  background: #00b874 !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 4px rgba(0, 184, 116, 0.25) !important;
+}
+
+/* SVG icons inside buttons & badges */
+.planit-svg {
+  display: inline-block !important;
+  vertical-align: middle !important;
+  flex-shrink: 0 !important;
+}
+
+/* Author Attribution Pill */
+.planit-author-badge {
+  font-size: 10px !important;
+  color: #64748b !important;
+  padding: 0 5px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+  user-select: none !important;
+  border-left: 1px solid #e2e8f0 !important;
+  margin-left: 2px !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+
+.planit-author-badge strong {
+  color: #00b874 !important;
+  font-weight: 600 !important;
+}
+
+/* Floating fallback */
+.planit-floating-toolbar {
+  position: fixed !important;
+  bottom: 82px !important;
+  right: 24px !important;
+  z-index: 999999 !important;
+}
+
+/* Toast alert notification */
+.planit-task-toast {
+  position: fixed;
+  bottom: 95px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: #ffffff;
+  color: #0f172a;
+  padding: 7px 14px;
+  border-radius: 6px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 11.5px;
+  font-weight: 500;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.2s ease;
+  z-index: 1000000;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #00b874;
+}
+
+.planit-task-toast.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
