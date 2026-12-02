@@ -141,7 +141,9 @@
       inputEl.value = TASK_TEMPLATE;
       inputEl.dispatchEvent(new Event("input", { bubbles: true }));
       inputEl.dispatchEvent(new Event("change", { bubbles: true }));
-      inputEl.setSelectionRange(6, 6);
+      try {
+        inputEl.setSelectionRange(6, 6);
+      } catch (e) {}
     } else if (inputEl.isContentEditable) {
       inputEl.innerText = TASK_TEMPLATE;
       inputEl.dispatchEvent(new Event("input", { bubbles: true }));
@@ -320,49 +322,53 @@
 
   // 4. Ensure Toolbar is attached and visible in chat
   function syncToolbar() {
-    const inputEl = findChatInput();
-    if (!inputEl) return;
+    try {
+      const inputEl = findChatInput();
+      if (!inputEl || !inputEl.parentElement) return;
 
-    const shouldShow = (currentChannel === "tasks" || window.__planit_force_show === true);
-    let wrap = document.getElementById("planit-task-toolbar");
-    const isLead = detectIsTeamLead();
-    const expectedRole = isLead ? "lead" : "member";
+      const shouldShow = (currentChannel === "tasks" || window.__planit_force_show === true);
+      let wrap = document.getElementById("planit-task-toolbar");
+      const isLead = detectIsTeamLead();
+      const expectedRole = isLead ? "lead" : "member";
 
-    // If wrap exists but role changed, remove stale toolbar to rebuild with updated dropdowns
-    if (wrap && wrap.dataset.role !== expectedRole) {
-      wrap.remove();
-      wrap = null;
-    }
-
-    // Check if wrap is already properly connected in DOM
-    if (wrap && document.body.contains(wrap)) {
-      wrap.style.display = shouldShow ? "flex" : "none";
-      return;
-    }
-
-    if (!shouldShow) return;
-
-    if (!wrap) {
-      wrap = buildToolbarElement();
-    }
-
-    // Find the composer container
-    const composer =
-      inputEl.closest("form") ||
-      inputEl.closest("[class*='composer'], [class*='chat-input'], [class*='chatInput'], [class*='input-wrapper'], [class*='chatFooter'], [class*='chat-box'], [class*='footer']") ||
-      inputEl.parentElement;
-
-    if (composer) {
-      if (composer.contains(inputEl)) {
-        composer.insertBefore(wrap, inputEl);
-      } else {
-        composer.insertBefore(wrap, composer.firstChild);
+      // If wrap exists but role changed, remove stale toolbar to rebuild with updated dropdowns
+      if (wrap && wrap.dataset.role !== expectedRole) {
+        wrap.remove();
+        wrap = null;
       }
-    } else {
-      inputEl.parentElement.insertBefore(wrap, inputEl);
-    }
 
-    wrap.style.display = "flex";
+      // Check if wrap is already properly connected in DOM
+      if (wrap && document.body && document.body.contains(wrap)) {
+        wrap.style.display = shouldShow ? "flex" : "none";
+        return;
+      }
+
+      if (!shouldShow) return;
+
+      if (!wrap) {
+        wrap = buildToolbarElement();
+      }
+
+      // Find the composer container safely
+      const composer =
+        inputEl.closest("form") ||
+        inputEl.closest("[class*='composer'], [class*='chat-input'], [class*='chatInput'], [class*='input-wrapper'], [class*='chatFooter'], [class*='chat-box'], [class*='footer']") ||
+        inputEl.parentElement;
+
+      if (composer) {
+        if (inputEl.parentNode === composer) {
+          composer.insertBefore(wrap, inputEl);
+        } else {
+          composer.insertBefore(wrap, composer.firstChild);
+        }
+      } else if (inputEl.parentElement) {
+        inputEl.parentElement.insertBefore(wrap, inputEl);
+      }
+
+      wrap.style.display = "flex";
+    } catch (e) {
+      // Safely ignore transient SPA re-render DOM detachments
+    }
   }
 
   // 5. Global Real-time Click Listener: ONLY switch away from tasks when clicking another room
