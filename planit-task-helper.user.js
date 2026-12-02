@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WebSouls PlanIt Suite
 // @namespace    https://github.com/UCloudmindset/planit-task-bot
-// @version      1.0.0
+// @version      1.1.0
 // @description  PlanIt Task Automation, Task Template Injector & Project Directory Workload Suite
 // @author       Umar Gujjar
 // @match        https://planit.pk/*
@@ -19,7 +19,7 @@
   "use strict";
 
   const TASKS_ROOM_ID = "6af5a0d4a728187df0773c55";
-  const TASK_TEMPLATE = "Task: \nProject: \nAssign: \nTime: ";
+  const TASK_TEMPLATE = "Task: \nProject: \nAssign: \nTime: \nDescription: ";
 
   // Track active channel state - latched to "tasks" by default
   let currentChannel = "tasks";

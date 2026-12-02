@@ -4,7 +4,7 @@
   "use strict";
 
   const TASKS_ROOM_ID = "6af5a0d4a728187df0773c55";
-  const TASK_TEMPLATE = "Task: \nProject: \nAssign: \nTime: ";
+  const TASK_TEMPLATE = "Task: \nProject: \nAssign: \nTime: \nDescription: ";
 
   // Track active channel state - latched to "tasks" by default
   let currentChannel = "tasks";

@@ -22,7 +22,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const copyBtn = document.getElementById("copyBtn");
   if (copyBtn) {
     copyBtn.addEventListener("click", function () {
-      const template = "Task: \nProject: \nAssign: \nTime: ";
+      const template = "Task: \nProject: \nAssign: \nTime: \nDescription: ";
       navigator.clipboard.writeText(template).then(() => {
         const originalHtml = copyBtn.innerHTML;
         copyBtn.innerHTML = `
