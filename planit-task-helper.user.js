@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WebSouls PlanIt Suite
 // @namespace    https://github.com/UCloudmindset/planit-task-bot
-// @version      1.1.1
+// @version      1.1.2
 // @description  PlanIt Task Automation, Task Template Injector & Project Directory Workload Suite
 // @author       Umar Gujjar
 // @match        https://planit.pk/*
@@ -597,59 +597,62 @@
   document.addEventListener(
     "click",
     function (e) {
-      const item = e.target.closest("li, a, div[role='button'], div[class*='item'], div[class*='channel'], div[class*='room'], div[class*='user'], div[class*='chat']");
-      if (!item) return;
+      try {
+        if (!e.target || typeof e.target.closest !== "function") return;
+        const item = e.target.closest("li, a, div[role='button'], div[class*='item'], div[class*='channel'], div[class*='room'], div[class*='user'], div[class*='chat']");
+        if (!item) return;
 
-      const text = (item.textContent || "").trim().toLowerCase();
+        const text = (item.textContent || "").trim().toLowerCase();
 
-      // Clicked 'tasks' channel
-      if (
-        text === "tasks" ||
-        text === "#tasks" ||
-        text.startsWith("t tasks") ||
-        text.startsWith("t\ntasks") ||
-        text === "t  tasks" ||
-        (text.includes("tasks") && !text.includes("project") && text.length < 25)
-      ) {
-        currentChannel = "tasks";
-        syncToolbar();
-        return;
-      }
-
-      // Clicked an Inbox DM user
-      const isInboxUser =
-        item.closest("[class*='inbox'], [class*='direct']") ||
-        [
-          "abdul wahab",
-          "huma irshad",
-          "muhammad shareef",
-          "junaid manzoor",
-          "maryam sarwar",
-          "gulraiz",
-          "nida mumtaz",
-          "najam ali",
-          "afzal saleem",
-          "awais zulfiqar",
-          "muhammad salman"
-        ].some(name => text.includes(name));
-
-      // Clicked another channel
-      const isOtherChannel =
-        text.includes("websouls wins") ||
-        text.includes("websites login") ||
-        text.includes("wd -") ||
-        text.includes("wm -") ||
-        text.includes("sd -") ||
-        text.includes("pd -") ||
-        text.includes("swd -");
-
-      if (isInboxUser || isOtherChannel) {
-        currentChannel = "other";
-        const wrap = document.getElementById("planit-task-toolbar");
-        if (wrap && !window.__planit_force_show) {
-          wrap.style.display = "none";
+        // Clicked 'tasks' channel
+        if (
+          text === "tasks" ||
+          text === "#tasks" ||
+          text.startsWith("t tasks") ||
+          text.startsWith("t\ntasks") ||
+          text === "t  tasks" ||
+          (text.includes("tasks") && !text.includes("project") && text.length < 25)
+        ) {
+          currentChannel = "tasks";
+          syncToolbar();
+          return;
         }
-      }
+
+        // Clicked an Inbox DM user
+        const isInboxUser =
+          item.closest("[class*='inbox'], [class*='direct']") ||
+          [
+            "abdul wahab",
+            "huma irshad",
+            "muhammad shareef",
+            "junaid manzoor",
+            "maryam sarwar",
+            "gulraiz",
+            "nida mumtaz",
+            "najam ali",
+            "afzal saleem",
+            "awais zulfiqar",
+            "muhammad salman"
+          ].some(name => text.includes(name));
+
+        // Clicked another channel
+        const isOtherChannel =
+          text.includes("websouls wins") ||
+          text.includes("websites login") ||
+          text.includes("wd -") ||
+          text.includes("wm -") ||
+          text.includes("sd -") ||
+          text.includes("pd -") ||
+          text.includes("swd -");
+
+        if (isInboxUser || isOtherChannel) {
+          currentChannel = "other";
+          const wrap = document.getElementById("planit-task-toolbar");
+          if (wrap && !window.__planit_force_show) {
+            wrap.style.display = "none";
+          }
+        }
+      } catch (err) {}
     },
     true
   );

@@ -20,16 +20,19 @@
   // Toast feedback helper
   let toastEl = null;
   function showToast(message) {
-    if (!toastEl) {
-      toastEl = document.createElement("div");
-      toastEl.className = "planit-task-toast";
-      document.body.appendChild(toastEl);
-    }
-    toastEl.innerHTML = `${ICONS.check} <span>${message}</span>`;
-    toastEl.classList.add("show");
-    setTimeout(() => {
-      toastEl.classList.remove("show");
-    }, 2200);
+    try {
+      if (!document.body) return;
+      if (!toastEl) {
+        toastEl = document.createElement("div");
+        toastEl.className = "planit-task-toast";
+        document.body.appendChild(toastEl);
+      }
+      toastEl.innerHTML = `${ICONS.check} <span>${message}</span>`;
+      toastEl.classList.add("show");
+      setTimeout(() => {
+        if (toastEl) toastEl.classList.remove("show");
+      }, 2200);
+    } catch (e) {}
   }
 
   // 1. Role detection: Defaults to Team Lead (Umar Gujjar) unless explicitly member
@@ -125,89 +128,99 @@
     }
   }
 
-  // Insert standard 4-field Task Template into chat input
+  // Insert standard 5-field Task Template into chat input
   function insertTaskTemplate() {
-    const inputEl = findChatInput();
-    if (!inputEl) {
-      navigator.clipboard.writeText(TASK_TEMPLATE).then(() => {
-        showToast("Task Template copied to clipboard!");
-      });
-      return;
-    }
+    try {
+      const inputEl = findChatInput();
+      if (!inputEl) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(TASK_TEMPLATE).then(() => {
+            showToast("Task Template copied to clipboard!");
+          }).catch(() => {});
+        }
+        return;
+      }
 
-    inputEl.focus();
+      inputEl.focus();
 
-    if (inputEl.tagName === "TEXTAREA" || inputEl.tagName === "INPUT") {
-      inputEl.value = TASK_TEMPLATE;
-      inputEl.dispatchEvent(new Event("input", { bubbles: true }));
-      inputEl.dispatchEvent(new Event("change", { bubbles: true }));
-      try {
-        inputEl.setSelectionRange(6, 6);
-      } catch (e) {}
-    } else if (inputEl.isContentEditable) {
-      inputEl.innerText = TASK_TEMPLATE;
-      inputEl.dispatchEvent(new Event("input", { bubbles: true }));
-      setCursorContentEditable(inputEl, 6);
-    }
+      if (inputEl.tagName === "TEXTAREA" || inputEl.tagName === "INPUT") {
+        inputEl.value = TASK_TEMPLATE;
+        inputEl.dispatchEvent(new Event("input", { bubbles: true }));
+        inputEl.dispatchEvent(new Event("change", { bubbles: true }));
+        try {
+          inputEl.setSelectionRange(6, 6);
+        } catch (e) {}
+      } else if (inputEl.isContentEditable) {
+        inputEl.innerText = TASK_TEMPLATE;
+        inputEl.dispatchEvent(new Event("input", { bubbles: true }));
+        setCursorContentEditable(inputEl, 6);
+      }
 
-    showToast("Task Template inserted!");
+      showToast("Task Template inserted!");
+    } catch (e) {}
   }
 
   // Send a bot command into chat
   function sendBotCommand(commandText, label) {
-    const inputEl = findChatInput();
-    if (!inputEl) {
-      navigator.clipboard.writeText(commandText).then(() => {
-        showToast(`Copied ${commandText} to clipboard!`);
-      });
-      return;
-    }
-
-    inputEl.focus();
-
-    if (inputEl.tagName === "TEXTAREA" || inputEl.tagName === "INPUT") {
-      inputEl.value = commandText;
-      inputEl.dispatchEvent(new Event("input", { bubbles: true }));
-      inputEl.dispatchEvent(new Event("change", { bubbles: true }));
-    } else if (inputEl.isContentEditable) {
-      inputEl.innerText = commandText;
-      inputEl.dispatchEvent(new Event("input", { bubbles: true }));
-    }
-
-    setTimeout(() => {
-      let sent = false;
-      const form = inputEl.closest("form");
-      if (form) {
-        const btn = form.querySelector('button[type="submit"], .send-btn, button:has(svg), .btn-send');
-        if (btn) {
-          btn.click();
-          sent = true;
+    try {
+      const inputEl = findChatInput();
+      if (!inputEl) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(commandText).then(() => {
+            showToast(`Copied ${commandText} to clipboard!`);
+          }).catch(() => {});
         }
+        return;
       }
 
-      if (!sent && inputEl.parentElement) {
-        const p = inputEl.parentElement.parentElement || inputEl.parentElement;
-        const btn = p.querySelector('button[type="submit"], button.send, .send-button, [class*="send"]');
-        if (btn) {
-          btn.click();
-          sent = true;
-        }
+      inputEl.focus();
+
+      if (inputEl.tagName === "TEXTAREA" || inputEl.tagName === "INPUT") {
+        inputEl.value = commandText;
+        inputEl.dispatchEvent(new Event("input", { bubbles: true }));
+        inputEl.dispatchEvent(new Event("change", { bubbles: true }));
+      } else if (inputEl.isContentEditable) {
+        inputEl.innerText = commandText;
+        inputEl.dispatchEvent(new Event("input", { bubbles: true }));
       }
 
-      if (!sent) {
-        const enterEvt = new KeyboardEvent("keydown", {
-          bubbles: true,
-          cancelable: true,
-          key: "Enter",
-          code: "Enter",
-          keyCode: 13,
-          which: 13
-        });
-        inputEl.dispatchEvent(enterEvt);
-      }
+      setTimeout(() => {
+        try {
+          let sent = false;
+          const form = inputEl.closest("form");
+          if (form) {
+            const btn = form.querySelector('button[type="submit"], .send-btn, .btn-send');
+            if (btn) {
+              btn.click();
+              sent = true;
+            }
+          }
 
-      showToast(`Showing Projects: ${label}...`);
-    }, 80);
+          if (!sent && inputEl.parentElement) {
+            const p = inputEl.parentElement.parentElement || inputEl.parentElement;
+            const btn = p.querySelector('button[type="submit"], button.send, .send-button, [class*="send"]');
+            if (btn) {
+              btn.click();
+              sent = true;
+            }
+          }
+
+          if (!sent) {
+            const enterEvt = new KeyboardEvent("keydown", {
+              bubbles: true,
+              cancelable: true,
+              key: "Enter",
+              code: "Enter",
+              keyCode: 13,
+              which: 13
+            });
+            inputEl.dispatchEvent(enterEvt);
+          }
+
+          showToast(`Showing Projects: ${label}...`);
+        } catch (e) {}
+      }, 80);
+    } catch (e) {}
   }
 
   // 3. Build the single-line compact toolbar element
@@ -375,109 +388,117 @@
   document.addEventListener(
     "click",
     function (e) {
-      const item = e.target.closest("li, a, div[role='button'], div[class*='item'], div[class*='channel'], div[class*='room'], div[class*='user'], div[class*='chat']");
-      if (!item) return;
+      try {
+        if (!e.target || typeof e.target.closest !== "function") return;
+        const item = e.target.closest("li, a, div[role='button'], div[class*='item'], div[class*='channel'], div[class*='room'], div[class*='user'], div[class*='chat']");
+        if (!item) return;
 
-      const text = (item.textContent || "").trim().toLowerCase();
+        const text = (item.textContent || "").trim().toLowerCase();
 
-      // Clicked 'tasks' channel
-      if (
-        text === "tasks" ||
-        text === "#tasks" ||
-        text.startsWith("t tasks") ||
-        text.startsWith("t\ntasks") ||
-        text === "t  tasks" ||
-        (text.includes("tasks") && !text.includes("project") && text.length < 25)
-      ) {
-        currentChannel = "tasks";
-        syncToolbar();
-        return;
-      }
-
-      // Clicked an Inbox DM user
-      const isInboxUser =
-        item.closest("[class*='inbox'], [class*='direct']") ||
-        [
-          "abdul wahab",
-          "huma irshad",
-          "muhammad shareef",
-          "junaid manzoor",
-          "maryam sarwar",
-          "gulraiz",
-          "nida mumtaz",
-          "najam ali",
-          "afzal saleem",
-          "awais zulfiqar",
-          "muhammad salman"
-        ].some(name => text.includes(name));
-
-      // Clicked another channel
-      const isOtherChannel =
-        text.includes("websouls wins") ||
-        text.includes("websites login") ||
-        text.includes("wd -") ||
-        text.includes("wm -") ||
-        text.includes("sd -") ||
-        text.includes("pd -") ||
-        text.includes("swd -");
-
-      if (isInboxUser || isOtherChannel) {
-        currentChannel = "other";
-        const wrap = document.getElementById("planit-task-toolbar");
-        if (wrap && !window.__planit_force_show) {
-          wrap.style.display = "none";
+        // Clicked 'tasks' channel
+        if (
+          text === "tasks" ||
+          text === "#tasks" ||
+          text.startsWith("t tasks") ||
+          text.startsWith("t\ntasks") ||
+          text === "t  tasks" ||
+          (text.includes("tasks") && !text.includes("project") && text.length < 25)
+        ) {
+          currentChannel = "tasks";
+          syncToolbar();
+          return;
         }
-      }
+
+        // Clicked an Inbox DM user
+        const isInboxUser =
+          item.closest("[class*='inbox'], [class*='direct']") ||
+          [
+            "abdul wahab",
+            "huma irshad",
+            "muhammad shareef",
+            "junaid manzoor",
+            "maryam sarwar",
+            "gulraiz",
+            "nida mumtaz",
+            "najam ali",
+            "afzal saleem",
+            "awais zulfiqar",
+            "muhammad salman"
+          ].some(name => text.includes(name));
+
+        // Clicked another channel
+        const isOtherChannel =
+          text.includes("websouls wins") ||
+          text.includes("websites login") ||
+          text.includes("wd -") ||
+          text.includes("wm -") ||
+          text.includes("sd -") ||
+          text.includes("pd -") ||
+          text.includes("swd -");
+
+        if (isInboxUser || isOtherChannel) {
+          currentChannel = "other";
+          const wrap = document.getElementById("planit-task-toolbar");
+          if (wrap && !window.__planit_force_show) {
+            wrap.style.display = "none";
+          }
+        }
+      } catch (err) {}
     },
     true
   );
 
   // 6. Keyboard shortcut listener: Alt + T
   document.addEventListener("keydown", function (e) {
-    if (e.altKey && (e.key === "t" || e.key === "T" || e.code === "KeyT")) {
-      if (currentChannel === "tasks" || window.__planit_force_show) {
-        e.preventDefault();
-        insertTaskTemplate();
-      }
-      return;
-    }
-
-    if (e.key === " " || e.key === "Enter") {
-      const active = document.activeElement;
-      if (active && (active.tagName === "TEXTAREA" || active.isContentEditable || active.tagName === "INPUT")) {
-        const val = (active.value || active.innerText || "").trim().toLowerCase();
-        if (val === "/task" || val === "!task" || val === "/t" || val === "#task") {
+    try {
+      if (e.altKey && (e.key === "t" || e.key === "T" || e.code === "KeyT")) {
+        if (currentChannel === "tasks" || window.__planit_force_show) {
           e.preventDefault();
           insertTaskTemplate();
         }
+        return;
       }
-    }
+
+      if (e.key === " " || e.key === "Enter") {
+        const active = document.activeElement;
+        if (active && (active.tagName === "TEXTAREA" || active.isContentEditable || active.tagName === "INPUT")) {
+          const val = (active.value || active.innerText || "").trim().toLowerCase();
+          if (val === "/task" || val === "!task" || val === "/t" || val === "#task") {
+            e.preventDefault();
+            insertTaskTemplate();
+          }
+        }
+      }
+    } catch (err) {}
   });
 
   // 7. Message listener from popup (force-toggle & setRole)
-  if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.onMessage) {
-    chrome.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
-      if (msg.action === "toggleToolbar") {
-        window.__planit_force_show = !window.__planit_force_show;
-        if (window.__planit_force_show) {
-          currentChannel = "tasks";
-        }
-        syncToolbar();
-        showToast(window.__planit_force_show ? "Toolbar forced ON" : "Toolbar auto-mode");
-        sendResponse({ success: true, forceShow: window.__planit_force_show });
-      } else if (msg.action === "setRole") {
+  try {
+    if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.onMessage) {
+      chrome.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
         try {
-          localStorage.setItem("planit_role", msg.role);
-        } catch (e) {}
-        // Force rebuild of toolbar with new role
-        const oldWrap = document.getElementById("planit-task-toolbar");
-        if (oldWrap) oldWrap.remove();
-        syncToolbar();
-        showToast(`Role switched to ${msg.role === "lead" ? "Team Lead" : "Team Member"}`);
-        sendResponse({ success: true });
-      }
-    });
-  }
+          if (msg.action === "toggleToolbar") {
+            window.__planit_force_show = !window.__planit_force_show;
+            if (window.__planit_force_show) {
+              currentChannel = "tasks";
+            }
+            syncToolbar();
+            showToast(window.__planit_force_show ? "Toolbar forced ON" : "Toolbar auto-mode");
+            sendResponse({ success: true, forceShow: window.__planit_force_show });
+          } else if (msg.action === "setRole") {
+            try {
+              localStorage.setItem("planit_role", msg.role);
+            } catch (e) {}
+            const oldWrap = document.getElementById("planit-task-toolbar");
+            if (oldWrap) oldWrap.remove();
+            syncToolbar();
+            showToast(`Role switched to ${msg.role === "lead" ? "Team Lead" : "Team Member"}`);
+            sendResponse({ success: true });
+          }
+        } catch (err) {}
+      });
+    }
+  } catch (err) {}
 
   // 8. Debounced DOM observer to guarantee toolbar permanence without flickering
   let syncTimeout = null;
@@ -489,11 +510,14 @@
     }, 120);
   }
 
-  const observer = new MutationObserver(() => {
-    debouncedSync();
-  });
-
-  observer.observe(document.body, { childList: true, subtree: true });
+  try {
+    if (document.body) {
+      const observer = new MutationObserver(() => {
+        debouncedSync();
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+    }
+  } catch (err) {}
 
   setInterval(syncToolbar, 1000);
   setTimeout(syncToolbar, 300);
